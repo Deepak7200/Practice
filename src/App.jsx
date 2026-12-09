@@ -1,28 +1,48 @@
 import { useState } from "react";
 
 const AddItem = () => {
-  const[input,setInput] = useState("");
-  const[items,setItems] = useState([]);
+  const[items, setItems] = useState("");
+  const[list, setList] = useState([]);
 
   const addItem = () => {
-    if(input.trim()==='') return;
-    setItems([...items,input]);
-    setInput('');
+    if(items.trim()==="") return;
+    setList([...list, {text:items, completed:false}]);
+    setItems("");
   }
-  
+
+  const handleDelete = (index) =>{
+    setList(list.filter((_,i) => i!==index));
+  }
+
+  const handleComplete = (selectedIndex) => {
+    setList((prevList) =>
+      prevList.map((item, index) => {
+        if (index === selectedIndex) {
+          return{
+            item.completed = !item.completed;
+          }
+        }
+
+        return item;
+      })
+    );
+  };
 
   return (
     <>
-      <div className="text-gray-300 text-2xl m-2">My Shopping List</div>
-      <input type="text" value={input} placeholder="Enter an item..." onChange={(e) => setInput(e.target.value)} />
-      <button className="bg-blue-400 m-2 p-1" onClick={addItem}>+Add</button>
-
+      <input type="text" value={items} placeholder="Add items..." onChange={(e) => setItems(e.target.value)} />
+      <button onClick={addItem}>+Add</button>
       <ul>
-        {items.map((item, index) => (
-          <li key={index}>{item}</li>
+        {list.map((item,index) => (
+          <div key={index} className="flex gap-12">
+            <input type="checkbox" checked={item.completed} onClick={() => handleComplete(index)}/>
+            <li className={item.completed ? "line-through text-gray-400" : ""}>{item.text}</li>
+            <button onClick={() => handleDelete(index)} className="cursor-pointer text-red-500">
+              Delete
+            </button>
+          </div>
         ))}
-    </ul>
-      
+      </ul>
     </>
 
   )
